@@ -1,4 +1,4 @@
-import { staffPageHeaders, staffPasswordMatches, staffSessionCookie } from "../../../lib/staff-session";
+import { isSameOriginStaffRequest, staffPageHeaders, staffPasswordMatches, staffSessionCookie } from "../../../lib/staff-session";
 
 const windowMs = 60_000;
 let windowEnds = 0;
@@ -12,7 +12,7 @@ export default function handler(req, res) {
     res.setHeader("Allow", "POST");
     return res.status(405).end();
   }
-  if (req.headers["sec-fetch-site"] !== "same-origin" ||
+  if (!isSameOriginStaffRequest(req) ||
       !req.headers["content-type"]?.startsWith("application/json")) {
     return res.status(403).json({ error: "Open the staff login page to sign in." });
   }

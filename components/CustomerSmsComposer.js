@@ -6,14 +6,12 @@ export const appointmentTime = new Intl.DateTimeFormat("en-AU", {
   timeZone: "Australia/Melbourne",
 });
 
-const optOut = "Reply STOP to opt out.";
-
 export function getSmsTemplates({ firstName, nextAppointment }) {
   const greeting = firstName ? `Hi ${firstName}` : "Hi there";
-  const intro = `${greeting}, it’s K Beauty House.`;
+  const intro = `${greeting}, it’s Kiko from K Beauty House.`;
   const templates = [
-    { id: "extensions", label: "Lash extension check-in", text: `${intro} How are your lash extensions going? Are you happy with how they’re looking and holding up? Feel free to reply if you have any questions.` },
-    { id: "lift", label: "Lash lift check-in", text: `${intro} How are you liking your lash lift? We’d love to hear how it’s settled in. Just reply here if you have any questions.` },
+    { id: "extensions", label: "Lash extension check-in", text: `${intro} How are your lash extensions going? Are you happy with how they’re looking and holding up? Feel free to reply if you have any questions or would like help booking your next appointment.` },
+    { id: "lift", label: "Lash lift check-in", text: `${intro} How are you liking your lash lift? We’d love to hear how it’s settled in. Just reply here if you have any questions  or would like help booking your next appointment.` },
     { id: "return", label: "Ready for another visit?", text: `${intro} If you’re ready for a lash refresh, we’d love to see you again. Reply here and we can help you find a time.` },
   ];
 
@@ -38,7 +36,7 @@ export default function CustomerSmsComposer({ customer, queued, onQueued }) {
   const [draft, setDraft] = useState(() => templates.find(({ id }) => id === initialId).text);
   const [status, setStatus] = useState("");
   const [sending, setSending] = useState(false);
-  const message = draft.trim() && (templateId === "reminder" ? draft.trim() : `${draft.trim()} ${optOut}`);
+  const message = draft.trim();
 
   async function copyText(text, label) {
     try {
@@ -56,7 +54,7 @@ export default function CustomerSmsComposer({ customer, queued, onQueued }) {
       const response = await fetch("/api/customer-sms", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ticket: customer.smsTicket, text: draft }),
+        body: JSON.stringify({ ticket: customer.smsTicket, text: message }),
       });
       const result = await response.json();
       if (response.ok && result.queued) {

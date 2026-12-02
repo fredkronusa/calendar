@@ -1,5 +1,5 @@
 import { clickSendConfig, queueSms, readSmsRecipient } from "../../lib/clicksend";
-import { getStaffSession } from "../../lib/staff-session";
+import { getStaffSession, isSameOriginStaffRequest } from "../../lib/staff-session";
 
 // Prevent overlapping submissions for the same recipient within this server process.
 const sending = new Set();
@@ -13,7 +13,7 @@ export default async function handler(req, res) {
   }
   const session = getStaffSession(req);
   if (!session) return res.status(401).json({ error: "Sign in again to send an SMS." });
-  if (req.headers["sec-fetch-site"] !== "same-origin" ||
+  if (!isSameOriginStaffRequest(req) ||
       !req.headers["content-type"]?.startsWith("application/json")) {
     return res.status(403).json({ error: "Open the customer dashboard to send an SMS." });
   }
@@ -32,8 +32,7 @@ export default async function handler(req, res) {
   try {
     const signal = AbortSignal.timeout(15_000);
     const draft = text.trim();
-    const identified = /k beauty house/i.test(draft) ? draft : `K Beauty House: ${draft}`;
-    const message = `${identified} Reply STOP to opt out.`;
+    const message = /k beauty house/i.test(draft) ? draft : `K Beauty House: ${draft}`;
     if (await queueSms(phone, message, config, signal)) return res.status(202).json({ queued: true });
     return res.status(502).json({ error: "ClickSend did not confirm that the message was queued. Check ClickSend history." });
   } catch {
